@@ -12,6 +12,7 @@ import Loader, { shouldShowLoader } from './components/Loader'
 import Cursor from './components/Cursor'
 import ProjectPreview, { AppIcon } from './components/ProjectPreview'
 import { LanguageTiles, SkillRow } from './components/Skills'
+import StudyPilot from './components/StudyPilot'
 import { revealOnScroll, scrollToId, scrollTop, startSmoothScroll, ScrollTrigger } from './lib/motion'
 
 /* Every claim on this page comes from Rishi's master profile. Links are only the ones it lists. */
@@ -22,6 +23,7 @@ const LEETCODE = 'https://leetcode.com/u/rishicreates26/'
 const RESUME_URL = `${import.meta.env.BASE_URL}Rishikesh-Sarangi-Resume.pdf`
 
 const NAV = [
+  ['StudyPilot', 'studypilot'],
   ['Systems', 'systems'],
   ['Work', 'work'],
   ['Research', 'research'],
@@ -38,18 +40,6 @@ const PROOF = [
 
 /* Three projects get a full row; the rest share a list. */
 const FEATURED = [
-  {
-    id: 'studypilot', title: 'StudyPilot', kind: 'AI learning platform',
-    desc: 'Set a learning goal with a level, minutes per day and a target date. StudyPilot generates notes, quizzes, a roadmap and resource links for each topic, and tracks progress and study time.',
-    points: [
-      'Python back end with explicit SQL on PostgreSQL and a documented REST API (OpenAPI).',
-      'Durable job queue with leases, retries, idempotency keys and crash recovery.',
-      'Every request runs as the signed-in user under Row Level Security; retrieval-augmented answers use pgvector.',
-    ],
-    figures: [['1,700+', 'automated tests on every change'], ['3', 'topics run end to end']],
-    stack: 'Python · FastAPI · PostgreSQL · pgvector · GitHub Actions',
-    links: [['Live demo', 'https://studypilotpatch122.vercel.app'], ['Early access', 'https://studypilot-web-ten.vercel.app'], ['Source', `${GH}/StudyPilot`]],
-  },
   {
     id: 'waves', title: 'Waves QA', kind: 'API test harness for a text-to-speech API',
     desc: 'Built for the smallest.ai hiring trial: a Python harness that sends about 170 requests per run across the REST, SSE and WebSocket endpoints of the Waves TTS API, with a repro script for every finding.',
@@ -95,6 +85,9 @@ const MORE = [
   { title: 'Code+ and runbox', kind: 'Online-judge app and Linux sandbox · React, TypeScript, C',
     desc: 'runbox runs one untrusted program in its own namespaces, under cgroups and a default-deny seccomp filter, and prints a JSON verdict. Code+ is the judge web app built to be judged by it.',
     links: [['Source', `${GH}/Runbox_22026`]] },
+  { title: 'Geospatial File Measurement API', kind: 'Python · FastAPI',
+    desc: 'Returns area and length from Shapefile and KML uploads, accurate to within 0.001% of a geodesic reference. 32 automated tests in GitHub Actions CI, and a 23x speed-up on large files after profiling.',
+    links: [['GitHub', GH]] },
   { title: 'Redis Server for the JVM', kind: 'Java · from scratch',
     desc: 'Command handling, TTL-based key expiry and a browser terminal, on a lock-free, multi-threaded core with a non-blocking network layer.',
     links: [['Source', `${GH}/Own-redis-java`]] },
@@ -306,6 +299,7 @@ export default function App() {
             {route && <div className="pt-16"><CaseStudy id={route} /></div>}
             <div hidden={!!route}>
               <Hero />
+              <StudyPilot />
               <UnderTheHood />
               <Work />
               <Research />
@@ -326,7 +320,7 @@ function Hero() {
     <section id="top" aria-labelledby="hero-h" className="pt-24 md:pt-28">
       <div className="wrap grid items-center gap-10 md:grid-cols-[1.15fr_.85fr] md:gap-12">
         <div>
-          <p className="font-medium text-graphite">Rishikesh Sarangi · Software engineer, B.Tech CSE (KIIT, 2026)</p>
+          <p className="font-medium text-graphite">Rishikesh Sarangi · Founder of StudyPilot · B.Tech CSE (KIIT, 2026)</p>
           <h1 id="hero-h" className="relative isolate mt-5 font-display text-[3.1rem] font-medium leading-[0.95] tracking-[-0.03em] sm:text-[4.6rem] lg:text-[5.4rem]">
             I build the layer <span className="relative whitespace-nowrap">underneath<span aria-hidden="true" className="absolute inset-x-0 bottom-[0.06em] -z-10 h-[0.28em] rounded-full bg-marigold/70" /></span>.
           </h1>
@@ -520,6 +514,14 @@ function Experience() {
         <SectionHead id="exp-h" label="Experience and education" title="Where I’ve learned and shipped." />
 
         <ol className="mt-12 border-t border-rule">
+          <li data-reveal className="grid gap-4 border-b border-rule py-8 md:grid-cols-[12rem_1fr] md:gap-10">
+            <p className="num font-medium text-faint">Dec 2026 – now</p>
+            <div>
+              <h3 className="font-display text-2xl font-medium">Founder, StudyPilot</h3>
+              <p className="text-sm text-faint">Bhubaneswar, India</p>
+              <p className="mt-3 text-graphite leading-relaxed">Building and launching a study coach that turns a student’s goal into a day-by-day plan. <a href="#studypilot" className="link">See StudyPilot</a></p>
+            </div>
+          </li>
           <li data-reveal className="grid gap-4 border-b border-rule py-8 md:grid-cols-[12rem_1fr] md:gap-10">
             <p className="num font-medium text-faint">May – June 2024</p>
             <div>
