@@ -151,7 +151,7 @@ export default function UnderTheHood() {
         st = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
-          end: '+=160%',
+          end: '+=80%',
           pin: true,
           scrub: 0.6,
           onUpdate: (self) => {
@@ -202,9 +202,9 @@ export default function UnderTheHood() {
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                     <h3 className="font-display text-lg font-medium">{l.name}</h3>
-                    <span className="text-[0.8rem] font-medium text-teal">{l.where}</span>
+                    <span className="text-[0.8125rem] font-medium text-teal">{l.where}</span>
                   </div>
-                  <p className="mt-0.5 text-sm text-graphite leading-relaxed">{l.what}</p>
+                  <p className="mt-0.5 text-[0.9rem] text-graphite leading-snug">{l.what}</p>
                 </div>
               </li>
             ))}

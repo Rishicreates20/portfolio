@@ -252,7 +252,7 @@ export default function StudyPilot() {
         <div data-reveal className="mt-16 grid gap-8 border-t border-[color:var(--sp-border)] pt-10 md:grid-cols-[1fr_1.4fr] md:gap-14">
           <div>
             <p className="sp-display text-[1.6rem] leading-none text-[color:var(--sp-ink)]">Under the hood</p>
-            <p className="mt-3 flex items-baseline gap-3"><span className="num font-display text-5xl font-medium tracking-tight">1,700+</span><span className="text-[color:var(--sp-muted)]">automated tests on every change</span></p>
+            <p className="mt-3 text-[color:var(--sp-muted)]">Automated tests run on every change, across pytest, Vitest and Playwright.</p>
             <p className="mt-3 text-sm text-[color:var(--sp-muted)]">Python · FastAPI · PostgreSQL · pgvector · GitHub Actions</p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
               <a className="sp-link" href={DEMO} target="_blank" rel="noopener noreferrer">Live demo ↗</a>

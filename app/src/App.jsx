@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import profile from './assets/profile.jpg'
 import kiitCampus from './assets/kiit-campus.jpg'
 import etHackathon from './assets/et-hackathon.jpg'
-import ieeePaper from './assets/ieee-xplore-paper.jpg'
-import springerPaper from './assets/springer-paper.jpg'
 import twtCover from './assets/twt-1.jpg'
 import UnderTheHood from './components/UnderTheHood'
 import CaseStudy, { CASE_STUDIES } from './components/CaseStudy'
@@ -23,23 +21,35 @@ const LEETCODE = 'https://leetcode.com/u/rishicreates26/'
 const RESUME_URL = `${import.meta.env.BASE_URL}Rishikesh-Sarangi-Resume.pdf`
 
 const NAV = [
-  ['StudyPilot', 'studypilot'],
-  ['Systems', 'systems'],
   ['Work', 'work'],
+  ['Systems', 'systems'],
   ['Research', 'research'],
+  ['StudyPilot', 'studypilot'],
   ['Experience', 'experience'],
   ['Contact', 'contact'],
 ]
 
 const PROOF = [
   ['2', 'published papers', 'IEEE and Springer'],
-  ['404', 'LeetCode problems solved', '138 easy · 204 medium · 62 hard'],
+  ['400+', 'LeetCode problems solved', '138 easy · 204 medium · 62 hard'],
   ['1,700+', 'tests in StudyPilot’s CI', 'pytest, Vitest, Playwright'],
   ['61%', 'lower violation rate', 'SafeSteel AI, measured run to run'],
 ]
 
 /* Three projects get a full row; the rest share a list. */
 const FEATURED = [
+  {
+    id: 'studypilot', title: 'StudyPilot', kind: 'My product · AI study coach',
+    desc: 'Tell it your goal, your level and how many minutes a day you have. It lays out a day-by-day roadmap, teaches each topic, checks it with a short quiz and brings it back before you forget. I founded it, and I build it.',
+    points: [
+      'Python back end with explicit SQL on PostgreSQL and a documented REST API (OpenAPI).',
+      'Durable job queue with leases, retries, idempotency keys and crash recovery.',
+      'Every request runs as the signed-in user under Row Level Security; retrieval-augmented answers use pgvector.',
+    ],
+    figures: [],
+    stack: 'Python · FastAPI · PostgreSQL · pgvector · GitHub Actions',
+    links: [['See the product', '#studypilot'], ['Live demo', 'https://studypilotpatch122.vercel.app'], ['Source', `${GH}/StudyPilot`]],
+  },
   {
     id: 'waves', title: 'Waves QA', kind: 'API test harness for a text-to-speech API',
     desc: 'Built for the smallest.ai hiring trial: a Python harness that sends about 170 requests per run across the REST, SSE and WebSocket endpoints of the Waves TTS API, with a repro script for every finding.',
@@ -115,12 +125,12 @@ const PAPERS = [
   { title: 'A Robust Framework for Stress Testing and Reconstruction in Medical Imaging Systems',
     venue: 'IEEE CCICT 2025', meta: 'Co-author · Seventh International Conference, CCICT 2025',
     desc: 'Stress-tests medical imaging models with image reconstruction, measuring how far performance drops when the input is reconstructed or distorted.',
-    img: ieeePaper, alt: 'IEEE Xplore page for the paper, listing its six authors',
+    publisher: 'IEEE', year: '2025',
     link: 'https://doi.org/10.1109/CCICT65753.2025.00094', linkLabel: 'Read on IEEE Xplore' },
   { title: 'Machine Intelligence Propelled Chatbot for College Inquiries Control',
     venue: 'ComSIA 2025 · Springer', meta: 'Co-author · Conference paper · pp. 445–454',
     desc: 'A chatbot that answers college inquiries, published in the proceedings of the International Conference on Computing Systems and Intelligent Applications.',
-    img: springerPaper, alt: 'SpringerLink page for the paper, listing ComSIA 2025 and its seven authors',
+    publisher: 'Springer', year: '2025',
     link: 'https://link.springer.com/search?query=Machine+Intelligence+Propelled+Chatbot+for+College+Inquiries+Control', linkLabel: 'Find on SpringerLink' },
 ]
 
@@ -299,10 +309,10 @@ export default function App() {
             {route && <div className="pt-16"><CaseStudy id={route} /></div>}
             <div hidden={!!route}>
               <Hero />
-              <StudyPilot />
-              <UnderTheHood />
               <Work />
+              <UnderTheHood />
               <Research />
+              <StudyPilot />
               <Experience />
               <Contact />
             </div>
@@ -458,12 +468,17 @@ function Research() {
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           {PAPERS.map((r) => (
             <article key={r.title} data-reveal className="flex flex-col overflow-hidden rounded-panel border border-rule bg-paper">
-              <a href={r.link} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="block h-56 overflow-hidden border-b border-rule bg-sunk">
-                <img src={r.img} alt="" width="790" height="800" loading="lazy" className="h-full w-full object-cover object-top" />
+              <a href={r.link} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true" className="paper-cover group relative flex h-56 flex-col justify-between overflow-hidden bg-ink p-6 text-paper sm:p-7">
+                <span className="flex items-center justify-between text-[0.8125rem] font-medium text-paper/70">
+                  <span>{r.publisher} · Conference paper</span>
+                  <span className="num">{r.year}</span>
+                </span>
+                <span className="font-display text-[1.35rem] font-medium leading-[1.12] tracking-tight sm:text-[1.55rem]">{r.title}</span>
+                <span aria-hidden="true" className="h-2.5 w-10 rounded-full bg-marigold transition-[width] duration-300 group-hover:w-14" />
               </a>
               <div className="flex flex-1 flex-col p-6 sm:p-7">
                 <p className="text-sm font-medium text-teal">{r.venue}</p>
-                <h3 className="mt-2 font-display text-[1.45rem] font-medium leading-tight">{r.title}</h3>
+                <h3 className="sr-only">{r.title}</h3>
                 <p className="mt-1 text-sm text-faint">{r.meta}</p>
                 <p className="mt-3 text-graphite leading-relaxed">{r.desc}</p>
                 <div className="mt-auto pt-5 text-sm font-medium"><ExtLink href={r.link}>{r.linkLabel}</ExtLink></div>
@@ -492,7 +507,7 @@ function Research() {
                       <span className="num text-sm font-medium text-faint">{String(i + 1).padStart(2, '0')}</span>
                       <span>
                         <span className="block font-display text-xl font-medium group-hover:underline decoration-marigold decoration-2 underline-offset-4">{c.short || c.title}</span>
-                        <span className="mt-0.5 block text-sm text-graphite">{c.metrics.map(([v, l]) => `${v} ${l}`).join(' · ')}</span>
+                        <span className="mt-0.5 block text-sm text-graphite">{c.kicker.replace(/^Case study · /, '')}</span>
                       </span>
                       <span aria-hidden="true" className="text-teal transition-transform group-hover:translate-x-1">→</span>
                     </a>
@@ -606,16 +621,16 @@ function Contact() {
       <div className="wrap">
         <div className="grid gap-10 rounded-panel bg-ink p-7 text-paper sm:p-10 md:grid-cols-[1fr_1fr] md:gap-14 md:p-14">
           <div data-reveal>
-            <p className="text-[0.8rem] font-medium text-paper/70">Contact</p>
+            <p className="text-[0.8125rem] font-medium text-paper/70">Contact</p>
             <h2 id="contact-h" className="mt-3 font-display text-[2.4rem] font-medium leading-[1] tracking-tight sm:text-[3.4rem]">
               Hiring for backend, systems or applied AI?
             </h2>
             <p className="mt-5 text-lg text-paper/75 leading-relaxed">I’m a 2026 graduate based in Bengaluru, open to relocating, and I can start right away.</p>
             <a href={`mailto:${EMAIL}`} className="mt-8 inline-block [overflow-wrap:anywhere] font-display text-lg font-medium text-marigold underline decoration-marigold/40 underline-offset-4 hover:decoration-marigold sm:text-2xl">{EMAIL}</a>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-              <ExtLink href={LINKEDIN} className="text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">LinkedIn</ExtLink>
-              <ExtLink href={GH} className="text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">GitHub</ExtLink>
-              <a href={RESUME_URL} download className="text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">Resume (PDF)</a>
+              <ExtLink href={LINKEDIN} className="tap text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">LinkedIn</ExtLink>
+              <ExtLink href={GH} className="tap text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">GitHub</ExtLink>
+              <a href={RESUME_URL} download className="tap text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">Resume (PDF)</a>
             </div>
           </div>
           <div data-reveal className="rounded-[20px] bg-paper p-6 text-ink sm:p-7">
@@ -633,7 +648,7 @@ function Footer() {
     <footer className="border-t border-rule">
       <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-faint">
         <span className="flex items-center gap-2"><Mark className="h-4 w-4 text-amber" /> © {new Date().getFullYear()} Rishikesh Sarangi</span>
-        <a href="#top" className="font-medium text-graphite hover:text-ink">Back to top ↑</a>
+        <a href="#top" className="tap font-medium text-graphite hover:text-ink">Back to top ↑</a>
       </div>
     </footer>
   )
