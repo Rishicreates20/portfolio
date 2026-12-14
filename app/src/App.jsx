@@ -10,7 +10,7 @@ import Loader, { shouldShowLoader } from './components/Loader'
 import Cursor from './components/Cursor'
 import ProjectPreview, { AppIcon } from './components/ProjectPreview'
 import { LanguageTiles, SkillRow } from './components/Skills'
-import StudyPilot from './components/StudyPilot'
+import StudyPilot, { StudyPilotBar, StudyPilotFooter } from './components/StudyPilot'
 import { revealOnScroll, scrollToId, scrollTop, startSmoothScroll, ScrollTrigger } from './lib/motion'
 
 /* Every claim on this page comes from Rishi's master profile. Links are only the ones it lists. */
@@ -24,7 +24,7 @@ const NAV = [
   ['Work', 'work'],
   ['Systems', 'systems'],
   ['Research', 'research'],
-  ['StudyPilot', 'studypilot'],
+  ['StudyPilot', '/studypilot'],
   ['Experience', 'experience'],
   ['Contact', 'contact'],
 ]
@@ -48,7 +48,7 @@ const FEATURED = [
     ],
     figures: [],
     stack: 'Python · FastAPI · PostgreSQL · pgvector · GitHub Actions',
-    links: [['See the product', '#studypilot'], ['Live demo', 'https://studypilotpatch122.vercel.app'], ['Source', `${GH}/StudyPilot`]],
+    links: [['See the product page', '#/studypilot'], ['Live demo', 'https://studypilotpatch122.vercel.app'], ['Source', `${GH}/StudyPilot`]],
   },
   {
     id: 'waves', title: 'Waves QA', kind: 'API test harness for a text-to-speech API',
@@ -197,19 +197,23 @@ const caseFromHash = () => {
   return m ? m[1] : null
 }
 
+/* StudyPilot is its own product, so it gets its own page instead of a section. */
+const productFromHash = () => /^#\/studypilot\b/.test(window.location.hash)
+
 function useCaseRoute() {
   const [route, setRoute] = useState(caseFromHash)
+  const [product, setProduct] = useState(productFromHash)
   useEffect(() => {
-    const onHash = () => setRoute(caseFromHash())
+    const onHash = () => { setRoute(caseFromHash()); setProduct(productFromHash()) }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  return route
+  return [route, product]
 }
 
 /* ---------------- app ---------------- */
 export default function App() {
-  const route = useCaseRoute()
+  const [route, product] = useCaseRoute()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [loading, setLoading] = useState(shouldShowLoader)
@@ -227,10 +231,11 @@ export default function App() {
 
   useEffect(() => {
     const prev = sessionStorage.getItem('lastSection')
-    if (route) scrollTop()
+    setMenuOpen(false)
+    if (route || product) scrollTop()
     else if (prev) requestAnimationFrame(() => scrollToId(prev, true))
     ScrollTrigger.refresh()
-  }, [route])
+  }, [route, product])
 
   // In-page anchors go through the smoother; case-study links stay hash routes.
   useEffect(() => {
@@ -242,7 +247,7 @@ export default function App() {
       const id = href.slice(1)
       e.preventDefault()
       setMenuOpen(false)
-      if (caseFromHash()) {
+      if (caseFromHash() || productFromHash()) {
         sessionStorage.setItem('lastSection', id)
         window.location.hash = ''
         history.replaceState(null, '', `#${id}`)
@@ -259,7 +264,7 @@ export default function App() {
   return (
     <>
       {loading && <Loader onDone={finishLoading} />}
-      <Cursor />
+      {!product && <Cursor />}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <filter id="liquid" x="0" y="0" width="100%" height="100%">
           <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="1" seed="7" result="n" />
@@ -268,7 +273,7 @@ export default function App() {
       </svg>
       <a href="#main" className="fixed left-4 top-4 z-[70] -translate-y-24 rounded-lg bg-ink px-4 py-2 text-paper transition-transform focus:translate-y-0">Skip to content</a>
 
-      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || menuOpen ? 'glass is-liquid' : ''}`}>
+      {product ? <StudyPilotBar /> : <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || menuOpen ? 'glass is-liquid' : ''}`}>
         <div className="wrap flex h-16 items-center justify-between">
           <a href="#top" className="flex items-center gap-2.5" aria-label="Rishikesh Sarangi, back to top">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-marigold"><Mark className="h-5 w-5" /></span>
@@ -301,23 +306,23 @@ export default function App() {
             <a href={RESUME_URL} download className="btn-primary mt-4 justify-center">Download resume</a>
           </nav>
         )}
-      </header>
+      </header>}
 
       <div id="smooth-wrapper">
         <div id="smooth-content">
           <main id="main">
-            {route && <div className="pt-16"><CaseStudy id={route} /></div>}
-            <div hidden={!!route}>
+            {product && <StudyPilot />}
+            {route && !product && <div className="pt-16"><CaseStudy id={route} /></div>}
+            <div hidden={!!route || product}>
               <Hero />
               <Work />
               <UnderTheHood />
               <Research />
-              <StudyPilot />
               <Experience />
               <Contact />
             </div>
           </main>
-          <Footer />
+          {product ? <StudyPilotFooter /> : <Footer />}
         </div>
       </div>
     </>
@@ -534,7 +539,7 @@ function Experience() {
             <div>
               <h3 className="font-display text-2xl font-medium">Founder, StudyPilot</h3>
               <p className="text-sm text-faint">Bhubaneswar, India</p>
-              <p className="mt-3 text-graphite leading-relaxed">Building and launching a study coach that turns a student’s goal into a day-by-day plan. <a href="#studypilot" className="link">See StudyPilot</a></p>
+              <p className="mt-3 text-graphite leading-relaxed">Building and launching a study coach that turns a student’s goal into a day-by-day plan. <a href="#/studypilot" className="link">See StudyPilot</a></p>
             </div>
           </li>
           <li data-reveal className="grid gap-4 border-b border-rule py-8 md:grid-cols-[12rem_1fr] md:gap-10">

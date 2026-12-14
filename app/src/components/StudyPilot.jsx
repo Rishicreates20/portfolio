@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import './studypilot.css'
+import { scrollTop } from '../lib/motion'
 import mark from '../assets/studypilot/studypilot-mark.svg'
 import sceneHome from '../assets/studypilot/scene-home.svg?raw'
 import d1 from '../assets/studypilot/deck-01-cover.webp'
@@ -21,9 +22,10 @@ import p6 from '../assets/studypilot/post-6.webp'
 import pList from '../assets/studypilot/post-list.webp'
 
 /*
-  StudyPilot is Rishi's own launched product, so its section steps into
-  StudyPilot's world: graph paper, the sage art stage, cobalt as the one action
-  colour and the Moubaru display face, all taken from its design system.
+  StudyPilot is Rishi's own launched product, so it lives on its own page
+  (#/studypilot) in StudyPilot's world: graph paper, the sage art stage, cobalt
+  as the one action colour and the Moubaru display face, all taken from its
+  design system. The portfolio's nav, cursor and footer stay off this page.
 */
 
 const EARLY = 'https://studypilot-web-ten.vercel.app/early-access'
@@ -216,16 +218,46 @@ function Launch() {
   )
 }
 
-export default function StudyPilot() {
+/* StudyPilot's own bar: its lockup, a way back to the portfolio and its one action. */
+export function StudyPilotBar() {
   return (
-    <section id="studypilot" aria-labelledby="sp-h" className="sp-world sp-paper py-24 md:py-32">
+    <header className="sp-world sp-bar fixed inset-x-0 top-0 z-50">
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <a href="#/studypilot" onClick={(e) => { e.preventDefault(); scrollTop() }} aria-label="StudyPilot, back to top"><Lockup /></a>
+        <div className="flex items-center gap-5">
+          <a href="#work" className="sp-link tap text-sm font-medium"><span aria-hidden="true">← </span>Rishikesh’s portfolio</a>
+          <a href={EARLY} target="_blank" rel="noopener noreferrer" className="sp-btn hidden py-2.5 sm:inline-flex">Join early access<span className="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export function StudyPilotFooter() {
+  return (
+    <footer className="sp-world border-t border-[color:var(--sp-border)] bg-[color:var(--sp-canvas)]">
+      <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-[color:var(--sp-muted)]">
+        <span>StudyPilot is founded and built by Rishikesh Sarangi.</span>
+        <a href="#work" className="sp-link tap font-medium">See the rest of my work</a>
+      </div>
+    </footer>
+  )
+}
+
+export default function StudyPilot() {
+  useEffect(() => {
+    const prev = document.title
+    document.title = 'StudyPilot · by Rishikesh Sarangi'
+    return () => { document.title = prev }
+  }, [])
+  return (
+    <section id="studypilot" aria-labelledby="sp-h" className="sp-world sp-paper pb-24 pt-28 md:pb-32 md:pt-36">
       <div className="wrap grid items-center gap-12 md:grid-cols-[1fr_1.05fr] md:gap-14">
-        <div data-reveal>
-          <Lockup />
-          <p className="mt-6 text-sm font-medium text-[color:var(--sp-muted)]">My product · Founder, since December 2026</p>
-          <h2 id="sp-h" className="sp-display mt-3 text-[3rem] leading-[0.92] text-[color:var(--sp-ink)] sm:text-[4.4rem]">Study with a plan you’ll finish</h2>
+        <div>
+          <p className="text-sm font-medium text-[color:var(--sp-muted)]">Founded by Rishikesh Sarangi · December 2026</p>
+          <h1 id="sp-h" className="sp-display mt-3 text-[3rem] leading-[0.92] text-[color:var(--sp-ink)] sm:text-[4.4rem]">Study with a plan you’ll finish</h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-[color:#3d4552]">
-            Tell StudyPilot your goal, your level and how many minutes a day you have. It lays out a day-by-day roadmap, teaches each topic, checks it with a short quiz and brings it back before you forget. I founded it, and I build it.
+            Tell StudyPilot your goal, your level and how many minutes a day you have. It lays out a day-by-day roadmap, teaches each topic, checks it with a short quiz and brings it back before you forget.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={EARLY} target="_blank" rel="noopener noreferrer" className="sp-btn">Join early access<span className="sr-only"> (opens in a new tab)</span></a>
@@ -243,15 +275,15 @@ export default function StudyPilot() {
       </div>
 
       <div className="wrap mt-24 md:mt-32">
-        <p data-reveal className="sp-display text-[2rem] leading-none text-[color:var(--sp-ink)] sm:text-[2.6rem]">Two steps to set up, then a loop for every topic</p>
+        <p className="sp-display text-[2rem] leading-none text-[color:var(--sp-ink)] sm:text-[2.6rem]">Two steps to set up, then a loop for every topic</p>
         <div className="mt-8 grid gap-5 lg:grid-cols-[1.6fr_1fr]">
           <Route />
           <Curve />
         </div>
 
-        <div data-reveal className="mt-16 grid gap-8 border-t border-[color:var(--sp-border)] pt-10 md:grid-cols-[1fr_1.4fr] md:gap-14">
+        <div className="mt-16 grid gap-8 border-t border-[color:var(--sp-border)] pt-10 md:grid-cols-[1fr_1.4fr] md:gap-14">
           <div>
-            <p className="sp-display text-[1.6rem] leading-none text-[color:var(--sp-ink)]">Under the hood</p>
+            <p className="sp-display text-[1.6rem] leading-none text-[color:var(--sp-ink)]">How it’s built</p>
             <p className="mt-3 text-[color:var(--sp-muted)]">Automated tests run on every change, across pytest, Vitest and Playwright.</p>
             <p className="mt-3 text-sm text-[color:var(--sp-muted)]">Python · FastAPI · PostgreSQL · pgvector · GitHub Actions</p>
             <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
