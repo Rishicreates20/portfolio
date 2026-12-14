@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import profile from './assets/profile.jpg'
 import kiitCampus from './assets/kiit-campus.jpg'
 import etHackathon from './assets/et-hackathon.jpg'
@@ -8,6 +8,11 @@ import twtCover from './assets/twt-1.jpg'
 import UnderTheHood from './components/UnderTheHood'
 import CaseStudy, { CASE_STUDIES } from './components/CaseStudy'
 import ContactForm from './components/ContactForm'
+import Loader, { shouldShowLoader } from './components/Loader'
+import Cursor from './components/Cursor'
+import ProjectPreview, { AppIcon } from './components/ProjectPreview'
+import { LanguageTiles, SkillRow } from './components/Skills'
+import StudyPilot from './components/StudyPilot'
 import { revealOnScroll, scrollToId, scrollTop, startSmoothScroll, ScrollTrigger } from './lib/motion'
 
 /* Every claim on this page comes from Rishi's master profile. Links are only the ones it lists. */
@@ -18,6 +23,7 @@ const LEETCODE = 'https://leetcode.com/u/rishicreates26/'
 const RESUME_URL = `${import.meta.env.BASE_URL}Rishikesh-Sarangi-Resume.pdf`
 
 const NAV = [
+  ['StudyPilot', 'studypilot'],
   ['Systems', 'systems'],
   ['Work', 'work'],
   ['Research', 'research'],
@@ -34,18 +40,6 @@ const PROOF = [
 
 /* Three projects get a full row; the rest share a list. */
 const FEATURED = [
-  {
-    id: 'studypilot', title: 'StudyPilot', kind: 'AI learning platform',
-    desc: 'Set a learning goal with a level, minutes per day and a target date. StudyPilot generates notes, quizzes, a roadmap and resource links for each topic, and tracks progress and study time.',
-    points: [
-      'Python back end with explicit SQL on PostgreSQL and a documented REST API (OpenAPI).',
-      'Durable job queue with leases, retries, idempotency keys and crash recovery.',
-      'Every request runs as the signed-in user under Row Level Security; retrieval-augmented answers use pgvector.',
-    ],
-    figures: [['1,700+', 'automated tests on every change'], ['3', 'topics run end to end']],
-    stack: 'Python · FastAPI · PostgreSQL · pgvector · GitHub Actions',
-    links: [['Live demo', 'https://studypilotpatch122.vercel.app'], ['Early access', 'https://studypilot-web-ten.vercel.app'], ['Source', `${GH}/StudyPilot`]],
-  },
   {
     id: 'waves', title: 'Waves QA', kind: 'API test harness for a text-to-speech API',
     desc: 'Built for the smallest.ai hiring trial: a Python harness that sends about 170 requests per run across the REST, SSE and WebSocket endpoints of the Waves TTS API, with a repro script for every finding.',
@@ -70,6 +64,18 @@ const FEATURED = [
     stack: 'Python · OpenCV · MediaPipe · React + TypeScript · FastAPI',
     links: [['Source', `${GH}/FormPluse`]],
   },
+  {
+    id: 'nooki', title: 'Nooki', kind: 'Android reminder app',
+    desc: 'A reminder app that rings when it says it will. Exact alarms wake the phone through Doze and are rescheduled after a reboot, and a 3D pet’s four moods follow how you’re keeping up.',
+    points: [
+      'Exact alarms that fire through Doze and survive reboots.',
+      'Notification actions, so a reminder can be done or snoozed without opening the app.',
+      'A 3D pet with four moods that follow your reminders.',
+    ],
+    figures: [],
+    stack: 'Kotlin · Android',
+    links: [['Source', `${GH}/Nooki`]],
+  },
 ]
 
 const MORE = [
@@ -79,6 +85,9 @@ const MORE = [
   { title: 'Code+ and runbox', kind: 'Online-judge app and Linux sandbox · React, TypeScript, C',
     desc: 'runbox runs one untrusted program in its own namespaces, under cgroups and a default-deny seccomp filter, and prints a JSON verdict. Code+ is the judge web app built to be judged by it.',
     links: [['Source', `${GH}/Runbox_22026`]] },
+  { title: 'Geospatial File Measurement API', kind: 'Python · FastAPI',
+    desc: 'Returns area and length from Shapefile and KML uploads, accurate to within 0.001% of a geodesic reference. 32 automated tests in GitHub Actions CI, and a 23x speed-up on large files after profiling.',
+    links: [['GitHub', GH]] },
   { title: 'Redis Server for the JVM', kind: 'Java · from scratch',
     desc: 'Command handling, TTL-based key expiry and a browser terminal, on a lock-free, multi-threaded core with a non-blocking network layer.',
     links: [['Source', `${GH}/Own-redis-java`]] },
@@ -91,9 +100,6 @@ const MORE = [
   { title: 'SafeSteel AI', kind: 'LLM evaluation and red-teaming',
     desc: '500+ adversarial prompts across 6 failure categories, scored with DeepEval and tracked in LangSmith. The measured violation rate fell 61%.',
     links: [['Case study', '#/work/safesteel']] },
-  { title: 'Nooki', kind: 'Android reminder app · Kotlin',
-    desc: 'Exact alarms that wake through Doze and survive reboots, notification actions, and a 3D pet whose four moods follow your reminders.',
-    links: [['Source', `${GH}/Nooki`]] },
   { title: 'Path4U', kind: 'Multi-agent career tool',
     desc: 'Reads a resume against a job description and returns a skill-gap roadmap in about 30 seconds, using RAG, vector search and SSE streaming.',
     links: [['Live', 'https://skill-compass-ai-07-three.vercel.app']] },
@@ -119,10 +125,9 @@ const PAPERS = [
 ]
 
 const SKILLS = [
-  ['Languages', 'Java, Python, SQL, C, TypeScript, JavaScript, Kotlin, C++, Bash, SystemVerilog'],
   ['Back end', 'REST APIs, OpenAPI, FastAPI, Node.js, SSE, WebSockets'],
   ['Data', 'PostgreSQL, SQLite, Redis, MongoDB, MySQL, pgvector, Pandas, NumPy'],
-  ['AI and ML', 'Retrieval-augmented generation, LLM evaluation (DeepEval, LangSmith), LangChain, TensorFlow/Keras, MediaPipe, OpenCV'],
+  ['AI and ML', 'Retrieval-augmented generation, LLM evaluation with DeepEval and LangSmith, LangChain, TensorFlow/Keras, MediaPipe, OpenCV'],
   ['Front end and mobile', 'React, HTML, CSS, Jetpack Compose, Room'],
   ['Testing', 'pytest, Vitest, Playwright'],
   ['DevOps and cloud', 'Linux (LFCS), Docker, Git, GitHub Actions, AWS, Microsoft Azure'],
@@ -170,7 +175,7 @@ function SectionHead({ id, label, title, children }) {
   return (
     <div data-reveal className="max-w-2xl">
       <p className="label">{label}</p>
-      <h2 id={id} className="mt-3 font-display text-[2.4rem] font-semibold leading-[1] tracking-tight sm:text-[3.4rem]">{title}</h2>
+      <h2 id={id} className="mt-3 font-display text-[2.4rem] font-medium leading-[1] tracking-tight sm:text-[3.4rem]">{title}</h2>
       {children && <p className="mt-4 text-lg text-graphite leading-relaxed">{children}</p>}
     </div>
   )
@@ -197,6 +202,8 @@ export default function App() {
   const route = useCaseRoute()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [loading, setLoading] = useState(shouldShowLoader)
+  const finishLoading = useCallback(() => setLoading(false), [])
 
   // Smooth scroll + reveals once; refresh when the case-study view swaps in or out.
   useEffect(() => {
@@ -241,13 +248,21 @@ export default function App() {
 
   return (
     <>
+      {loading && <Loader onDone={finishLoading} />}
+      <Cursor />
+      <svg width="0" height="0" className="absolute" aria-hidden="true">
+        <filter id="liquid" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="1" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
       <a href="#main" className="fixed left-4 top-4 z-[70] -translate-y-24 rounded-lg bg-ink px-4 py-2 text-paper transition-transform focus:translate-y-0">Skip to content</a>
 
-      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || menuOpen ? 'bg-paper/90 backdrop-blur-md border-b border-rule' : 'border-b border-transparent'}`}>
+      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${scrolled || menuOpen ? 'glass is-liquid' : ''}`}>
         <div className="wrap flex h-16 items-center justify-between">
           <a href="#top" className="flex items-center gap-2.5" aria-label="Rishikesh Sarangi, back to top">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-marigold"><Mark className="h-5 w-5" /></span>
-            <span className="font-display text-[1.05rem] font-semibold tracking-tight">Rishikesh Sarangi</span>
+            <span className="font-display text-[1.05rem] font-medium tracking-tight">Rishikesh Sarangi</span>
           </a>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
             {NAV.map(([label, id]) => (
@@ -271,7 +286,7 @@ export default function App() {
         {menuOpen && (
           <nav id="mnav" className="wrap flex flex-col pb-4 md:hidden" aria-label="Mobile">
             {NAV.map(([label, id]) => (
-              <a key={id} href={`#${id}`} className="border-b border-rule py-3.5 font-display text-xl font-semibold">{label}</a>
+              <a key={id} href={`#${id}`} className="border-b border-rule py-3.5 font-display text-xl font-medium">{label}</a>
             ))}
             <a href={RESUME_URL} download className="btn-primary mt-4 justify-center">Download resume</a>
           </nav>
@@ -284,6 +299,7 @@ export default function App() {
             {route && <div className="pt-16"><CaseStudy id={route} /></div>}
             <div hidden={!!route}>
               <Hero />
+              <StudyPilot />
               <UnderTheHood />
               <Work />
               <Research />
@@ -304,8 +320,8 @@ function Hero() {
     <section id="top" aria-labelledby="hero-h" className="pt-24 md:pt-28">
       <div className="wrap grid items-center gap-10 md:grid-cols-[1.15fr_.85fr] md:gap-12">
         <div>
-          <p className="font-medium text-graphite">Rishikesh Sarangi · Software engineer, B.Tech CSE (KIIT, 2026)</p>
-          <h1 id="hero-h" className="relative isolate mt-5 font-display text-[3.1rem] font-bold leading-[0.95] tracking-[-0.03em] sm:text-[4.6rem] lg:text-[5.4rem]">
+          <p className="font-medium text-graphite">Rishikesh Sarangi · Founder of StudyPilot · B.Tech CSE (KIIT, 2026)</p>
+          <h1 id="hero-h" className="relative isolate mt-5 font-display text-[3.1rem] font-medium leading-[0.95] tracking-[-0.03em] sm:text-[4.6rem] lg:text-[5.4rem]">
             I build the layer <span className="relative whitespace-nowrap">underneath<span aria-hidden="true" className="absolute inset-x-0 bottom-[0.06em] -z-10 h-[0.28em] rounded-full bg-marigold/70" /></span>.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-graphite leading-relaxed">
@@ -329,7 +345,7 @@ function Hero() {
               alt="Rishikesh Sarangi, smiling, in a tan jacket outdoors"
               width="660" height="824"
               fetchpriority="high"
-              className="aspect-[4/5] w-full rounded-[18px] object-cover object-top"
+              className="aspect-[4/5] w-full rounded-[16px] object-cover object-top sm:rounded-[14px]"
             />
           </div>
           <figcaption className="mt-3 flex justify-between text-sm text-faint">
@@ -345,7 +361,7 @@ function Hero() {
             <div key={label}>
               <dt className="sr-only">{label}</dt>
               <dd>
-                <span className="num block font-display text-4xl font-semibold tracking-tight sm:text-5xl">{n}</span>
+                <span className="num block font-display text-4xl font-medium tracking-tight sm:text-5xl">{n}</span>
                 <span className="mt-2 block font-medium">{label}</span>
                 <span className="block text-sm text-faint">{sub}</span>
               </dd>
@@ -362,8 +378,13 @@ function FeatureRow({ p, flip }) {
   return (
     <article data-reveal className="grid gap-6 rounded-panel border border-rule bg-card p-6 sm:p-8 md:grid-cols-2 md:gap-10 md:p-10">
       <div className={flip ? 'md:order-2' : ''}>
-        <p className="label">{p.kind}</p>
-        <h3 className="mt-2 font-display text-4xl font-semibold tracking-tight">{p.title}</h3>
+        <div className="flex items-center gap-4">
+          <AppIcon id={p.id} />
+          <div>
+            <p className="label">{p.kind}</p>
+            <h3 className="font-display text-4xl font-medium tracking-tight">{p.title}</h3>
+          </div>
+        </div>
         <p className="mt-4 text-graphite leading-relaxed">{p.desc}</p>
         <ul className="mt-5 space-y-2.5 text-[0.95rem] text-graphite">
           {p.points.map((pt) => (
@@ -371,18 +392,24 @@ function FeatureRow({ p, flip }) {
           ))}
         </ul>
         <p className="mt-5 text-sm text-faint">{p.stack}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium">
           {CASE_STUDIES[p.id] && <a href={`#/work/${p.id}`} className="btn-primary py-2.5">Read the case study</a>}
           {p.links.map(([label, href]) => <ExtLink key={label} href={href}>{label}</ExtLink>)}
         </div>
       </div>
-      <div className={`flex flex-col justify-center gap-3 rounded-[20px] bg-sunk p-6 sm:p-8 ${flip ? 'md:order-1' : ''}`}>
-        {p.figures.map(([n, l]) => (
-          <div key={l} className="border-b border-rule pb-5 last:border-0 last:pb-0">
-            <div className="num font-display text-[3.4rem] font-semibold leading-none tracking-tight sm:text-7xl">{n}</div>
-            <div className="mt-2 text-graphite">{l}</div>
-          </div>
-        ))}
+      <div className={`flex flex-col justify-center gap-6 rounded-[20px] bg-sunk p-4 sm:p-6 ${flip ? 'md:order-1' : ''}`}>
+        <div data-tilt="5"><ProjectPreview id={p.id} /></div>
+        {p.figures.length > 0 && <dl className={`grid gap-4 px-2 ${p.figures.length > 1 ? 'grid-cols-2' : ''}`}>
+          {p.figures.map(([n, l]) => (
+            <div key={l}>
+              <dt className="sr-only">{l}</dt>
+              <dd>
+                <span className="num block font-display text-4xl font-medium leading-none tracking-tight sm:text-5xl">{n}</span>
+                <span className="mt-2 block text-sm text-graphite">{l}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>}
       </div>
     </article>
   )
@@ -399,13 +426,13 @@ function Work() {
           {FEATURED.map((p, i) => <FeatureRow key={p.id} p={p} flip={i % 2 === 1} />)}
         </div>
 
-        <h3 data-reveal className="mt-20 font-display text-2xl font-semibold">More projects</h3>
+        <h3 data-reveal className="mt-20 font-display text-2xl font-medium">More projects</h3>
         <ul className="mt-4 grid border-t border-rule md:grid-cols-2 md:gap-x-10">
           {MORE.map((m) => (
             <li key={m.title} data-reveal className="border-b border-rule py-6">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h4 className="font-display text-xl font-semibold">{m.title}</h4>
-                <div className="flex gap-4 text-sm font-semibold">
+                <h4 className="font-display text-xl font-medium">{m.title}</h4>
+                <div className="flex gap-4 text-sm font-medium">
                   {m.links.map(([label, href]) => <ExtLink key={label} href={href}>{label}</ExtLink>)}
                 </div>
               </div>
@@ -435,11 +462,11 @@ function Research() {
                 <img src={r.img} alt="" width="790" height="800" loading="lazy" className="h-full w-full object-cover object-top" />
               </a>
               <div className="flex flex-1 flex-col p-6 sm:p-7">
-                <p className="text-sm font-semibold text-teal">{r.venue}</p>
-                <h3 className="mt-2 font-display text-[1.45rem] font-semibold leading-tight">{r.title}</h3>
+                <p className="text-sm font-medium text-teal">{r.venue}</p>
+                <h3 className="mt-2 font-display text-[1.45rem] font-medium leading-tight">{r.title}</h3>
                 <p className="mt-1 text-sm text-faint">{r.meta}</p>
                 <p className="mt-3 text-graphite leading-relaxed">{r.desc}</p>
-                <div className="mt-auto pt-5 text-sm font-semibold"><ExtLink href={r.link}>{r.linkLabel}</ExtLink></div>
+                <div className="mt-auto pt-5 text-sm font-medium"><ExtLink href={r.link}>{r.linkLabel}</ExtLink></div>
               </div>
             </article>
           ))}
@@ -449,22 +476,22 @@ function Research() {
           <a href="#/work/twt" data-reveal className="group block overflow-hidden rounded-panel border border-rule bg-paper">
             <img src={twtCover} alt="Title slide of the deck: The Whole Truth, AI Visibility Audit" width="1200" height="675" loading="lazy" className="w-full" />
             <div className="p-6 sm:p-7">
-              <p className="text-sm font-semibold text-teal">Brand audit · July 2026</p>
-              <h3 className="mt-2 font-display text-2xl font-semibold leading-tight group-hover:underline decoration-marigold decoration-2 underline-offset-4">The Whole Truth: AI visibility audit</h3>
+              <p className="text-sm font-medium text-teal">Brand audit · July 2026</p>
+              <h3 className="mt-2 font-display text-2xl font-medium leading-tight group-hover:underline decoration-marigold decoration-2 underline-offset-4">The Whole Truth: AI visibility audit</h3>
               <p className="mt-2 text-graphite leading-relaxed">Asked four AI engines what a real buyer would ask. The brand was missing or misrepresented in 20 of 24 answers. Three root causes, five fixes, a 90-day plan.</p>
             </div>
           </a>
           <div>
-            <h3 data-reveal className="font-display text-2xl font-semibold">More case studies</h3>
+            <h3 data-reveal className="font-display text-2xl font-medium">More case studies</h3>
             <ol className="mt-4 border-t border-rule">
               {studies.map((k, i) => {
                 const c = CASE_STUDIES[k]
                 return (
                   <li key={k} data-reveal className="border-b border-rule">
                     <a href={`#/work/${k}`} className="group grid grid-cols-[2rem_1fr_auto] items-baseline gap-3 py-5">
-                      <span className="num text-sm font-semibold text-faint">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="num text-sm font-medium text-faint">{String(i + 1).padStart(2, '0')}</span>
                       <span>
-                        <span className="block font-display text-xl font-semibold group-hover:underline decoration-marigold decoration-2 underline-offset-4">{c.short || c.title}</span>
+                        <span className="block font-display text-xl font-medium group-hover:underline decoration-marigold decoration-2 underline-offset-4">{c.short || c.title}</span>
                         <span className="mt-0.5 block text-sm text-graphite">{c.metrics.map(([v, l]) => `${v} ${l}`).join(' · ')}</span>
                       </span>
                       <span aria-hidden="true" className="text-teal transition-transform group-hover:translate-x-1">→</span>
@@ -488,9 +515,17 @@ function Experience() {
 
         <ol className="mt-12 border-t border-rule">
           <li data-reveal className="grid gap-4 border-b border-rule py-8 md:grid-cols-[12rem_1fr] md:gap-10">
+            <p className="num font-medium text-faint">Dec 2026 – now</p>
+            <div>
+              <h3 className="font-display text-2xl font-medium">Founder, StudyPilot</h3>
+              <p className="text-sm text-faint">Bhubaneswar, India</p>
+              <p className="mt-3 text-graphite leading-relaxed">Building and launching a study coach that turns a student’s goal into a day-by-day plan. <a href="#studypilot" className="link">See StudyPilot</a></p>
+            </div>
+          </li>
+          <li data-reveal className="grid gap-4 border-b border-rule py-8 md:grid-cols-[12rem_1fr] md:gap-10">
             <p className="num font-medium text-faint">May – June 2024</p>
             <div>
-              <h3 className="font-display text-2xl font-semibold">Web Development Intern, Rhyno EV</h3>
+              <h3 className="font-display text-2xl font-medium">Web Development Intern, Rhyno EV</h3>
               <p className="text-sm text-faint">Through Teachnook · Remote · React.js, JavaScript, Python, REST APIs</p>
               <ul className="mt-4 space-y-2.5 text-graphite">
                 {[
@@ -506,7 +541,7 @@ function Experience() {
             <p className="num font-medium text-faint">2026</p>
             <div className="grid gap-6 sm:grid-cols-[1fr_220px] sm:items-start">
               <div>
-                <h3 className="font-display text-2xl font-semibold">Semi-finalist, ET AI Hackathon</h3>
+                <h3 className="font-display text-2xl font-medium">Semi-finalist, ET AI Hackathon</h3>
                 <p className="mt-2 text-graphite leading-relaxed">Reached the semi-final of The Economic Times’ GenAI hackathon, out of 500+ teams.</p>
               </div>
               <img src={etHackathon} alt="The Economic Times AI Hackathon 2026 banner" width="638" height="480" loading="lazy" className="w-full rounded-2xl border border-rule" />
@@ -516,7 +551,7 @@ function Experience() {
             <p className="num font-medium text-faint">2022 – 2026</p>
             <div className="grid gap-6 sm:grid-cols-[1fr_220px] sm:items-start">
               <div>
-                <h3 className="font-display text-2xl font-semibold">B.Tech (Hons), Computer Science and Engineering</h3>
+                <h3 className="font-display text-2xl font-medium">B.Tech (Hons), Computer Science and Engineering</h3>
                 <p className="mt-1 text-graphite">KIIT University, Bhubaneswar · CGPA 7.28</p>
                 <p className="mt-3 text-graphite leading-relaxed">Data structures and algorithms, operating systems, DBMS and computer networks, plus a Digital Logic course where I designed an ALU in Verilog.</p>
               </div>
@@ -525,20 +560,25 @@ function Experience() {
           </li>
         </ol>
 
-        <div className="mt-16 grid gap-12 md:grid-cols-[1.2fr_1fr] md:gap-16">
+        <div data-reveal className="mt-16">
+          <h3 className="font-display text-2xl font-medium">Languages</h3>
+          <div className="mt-4"><LanguageTiles /></div>
+        </div>
+
+        <div className="mt-14 grid gap-12 md:grid-cols-[1.2fr_1fr] md:gap-16">
           <div data-reveal>
-            <h3 className="font-display text-2xl font-semibold">Skills</h3>
+            <h3 className="font-display text-2xl font-medium">Tools and fields</h3>
             <dl className="mt-4 border-t border-rule">
               {SKILLS.map(([k, v]) => (
                 <div key={k} className="grid gap-1 border-b border-rule py-3.5 sm:grid-cols-[10rem_1fr] sm:gap-4">
                   <dt className="font-medium">{k}</dt>
-                  <dd className="text-graphite">{v}</dd>
+                  <dd><SkillRow items={v} /></dd>
                 </div>
               ))}
             </dl>
           </div>
           <div data-reveal>
-            <h3 className="font-display text-2xl font-semibold">Certifications</h3>
+            <h3 className="font-display text-2xl font-medium">Certifications</h3>
             <dl className="mt-4 border-t border-rule">
               {CERTS.map(([t, by]) => (
                 <div key={t} className="border-b border-rule py-3.5">
@@ -548,7 +588,7 @@ function Experience() {
               ))}
             </dl>
             <blockquote className="mt-10 border-l-2 border-marigold pl-5">
-              <p className="font-display text-2xl font-semibold leading-snug">“Great things start in a little room.”</p>
+              <p className="font-display text-2xl font-medium leading-snug">“Great things start in a little room.”</p>
               <footer className="mt-2 text-sm text-faint">
                 André 3000, and the closest thing I have to a motto. <ExtLink href="https://www.youtube.com/shorts/Eh63BLNgDYQ">Watch the clip</ExtLink>
               </footer>
@@ -567,19 +607,19 @@ function Contact() {
         <div className="grid gap-10 rounded-panel bg-ink p-7 text-paper sm:p-10 md:grid-cols-[1fr_1fr] md:gap-14 md:p-14">
           <div data-reveal>
             <p className="text-[0.8rem] font-medium text-paper/70">Contact</p>
-            <h2 id="contact-h" className="mt-3 font-display text-[2.4rem] font-semibold leading-[1] tracking-tight sm:text-[3.4rem]">
+            <h2 id="contact-h" className="mt-3 font-display text-[2.4rem] font-medium leading-[1] tracking-tight sm:text-[3.4rem]">
               Hiring for backend, systems or applied AI?
             </h2>
             <p className="mt-5 text-lg text-paper/75 leading-relaxed">I’m a 2026 graduate based in Bengaluru, open to relocating, and I can start right away.</p>
-            <a href={`mailto:${EMAIL}`} className="mt-8 inline-block [overflow-wrap:anywhere] font-display text-lg font-semibold text-marigold underline decoration-marigold/40 underline-offset-4 hover:decoration-marigold sm:text-2xl">{EMAIL}</a>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <a href={`mailto:${EMAIL}`} className="mt-8 inline-block [overflow-wrap:anywhere] font-display text-lg font-medium text-marigold underline decoration-marigold/40 underline-offset-4 hover:decoration-marigold sm:text-2xl">{EMAIL}</a>
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
               <ExtLink href={LINKEDIN} className="text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">LinkedIn</ExtLink>
               <ExtLink href={GH} className="text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">GitHub</ExtLink>
               <a href={RESUME_URL} download className="text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper">Resume (PDF)</a>
             </div>
           </div>
           <div data-reveal className="rounded-[20px] bg-paper p-6 text-ink sm:p-7">
-            <h3 className="font-display text-xl font-semibold">Or leave a message</h3>
+            <h3 className="font-display text-xl font-medium">Or leave a message</h3>
             <div className="mt-4"><ContactForm /></div>
           </div>
         </div>

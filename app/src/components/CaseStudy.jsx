@@ -181,14 +181,14 @@ export default function CaseStudy({ id }) {
 
       <header className="mt-8">
         <div>
-          <div className="text-sm font-semibold text-teal">{cs.kicker}</div>
-          <h1 className={`mt-3 font-display font-semibold tracking-tight leading-[0.95] ${cs.title.length > 24 ? 'text-4xl md:text-6xl' : 'text-5xl md:text-7xl'}`}>{cs.title}</h1>
+          <div className="text-sm font-medium text-teal">{cs.kicker}</div>
+          <h1 className={`mt-3 font-display font-medium tracking-tight leading-[0.95] ${cs.title.length > 24 ? 'text-4xl md:text-6xl' : 'text-5xl md:text-7xl'}`}>{cs.title}</h1>
           <p className="mt-5 text-lg text-graphite leading-relaxed">{cs.lede}</p>
           {cs.links.length > 0 && (
             <div className="mt-7 flex flex-wrap gap-2">
               {cs.links.map(([label, href], i) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" {...(href.endsWith('.pdf') ? { download: '' } : {})}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold ${i === 0 ? 'bg-marigold text-ink hover:bg-marigold2' : 'border border-rule2 text-ink hover:bg-card'}`}>
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium ${i === 0 ? 'bg-marigold text-ink hover:bg-marigold2' : 'border border-rule2 text-ink hover:bg-card'}`}>
                   {label} <Arrow />
                 </a>
               ))}
@@ -213,7 +213,7 @@ export default function CaseStudy({ id }) {
       <div className="mt-14 space-y-12">
         {cs.sections.map((s) => (
           <section key={s.h}>
-            <h2 className="font-display text-3xl md:text-4xl font-semibold tracking-tight leading-tight">{s.h}</h2>
+            <h2 className="font-display text-3xl md:text-4xl font-medium tracking-tight leading-tight">{s.h}</h2>
             {s.table && (
               <div className="mt-5 overflow-x-auto rounded-xl border border-rule">
                 <table className="w-full text-left text-sm">
@@ -222,7 +222,7 @@ export default function CaseStudy({ id }) {
                   </thead>
                   <tbody className="divide-y divide-rule">
                     {s.table.rows.map((r) => (
-                      <tr key={r[0]}>{r.map((c, j) => <td key={j} className={`px-4 py-3 ${j ? 'num text-teal font-semibold' : 'text-ink'}`}>{c}</td>)}</tr>
+                      <tr key={r[0]}>{r.map((c, j) => <td key={j} className={`px-4 py-3 ${j ? 'num text-teal font-medium' : 'text-ink'}`}>{c}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
@@ -232,7 +232,7 @@ export default function CaseStudy({ id }) {
               <ol className="mt-5 space-y-3 text-graphite leading-relaxed">
                 {s.list.map((li, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="num text-sm font-semibold text-amber pt-0.5 w-6 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="num text-sm font-medium text-amber pt-0.5 w-6 shrink-0">{String(i + 1).padStart(2, '0')}</span>
                     <span>{li}</span>
                   </li>
                 ))}
@@ -245,7 +245,7 @@ export default function CaseStudy({ id }) {
       </div>
 
       <nav className="mt-20 border-t border-rule pt-8" aria-label="More case studies">
-        <div className="font-display text-xl font-semibold">More case studies</div>
+        <div className="font-display text-xl font-medium">More case studies</div>
         <div className="mt-4 grid sm:grid-cols-2 gap-3">
           {others.map(([k, o]) => (
             <a key={k} href={`#/work/${k}`} className="rounded-2xl border border-rule bg-card p-5 hover:border-rule2">
