@@ -9,7 +9,7 @@ import { useState } from 'react'
 export const CONTACT_ENDPOINT = 'https://formspree.io/f/xljbjovv'
 const EMAIL = 'rishikeshsarangi56@gmail.com'
 
-const field = 'w-full rounded-xl border border-line bg-base/60 px-4 py-3 text-fg placeholder:text-faint focus:border-accent/60 focus:outline-none transition-colors duration-300'
+const field = 'w-full rounded-xl border border-rule2 bg-card px-4 py-3 text-ink placeholder:text-faint focus:border-teal focus:outline-none transition-colors duration-200'
 
 export default function ContactForm() {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
@@ -49,10 +49,10 @@ export default function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="rounded-2xl border border-accent/30 bg-accent/5 p-6 text-left">
-        <div className="text-fg font-medium">Thanks, your message is on its way.</div>
-        <p className="mt-1 text-sm text-dim">I usually reply within a day or two.</p>
-        <button type="button" onClick={() => setStatus('idle')} className="mt-4 text-sm text-faint hover:text-accent">Send another</button>
+      <div role="status" className="rounded-2xl border border-teal/30 bg-teal/5 p-6 text-left">
+        <div className="text-ink font-medium">Thanks, your message is on its way.</div>
+        <p className="mt-1 text-sm text-graphite">I usually reply within a day or two.</p>
+        <button type="button" onClick={() => setStatus('idle')} className="mt-4 text-sm text-faint hover:text-teal">Send another</button>
       </div>
     )
   }
@@ -61,24 +61,24 @@ export default function ContactForm() {
     <form onSubmit={onSubmit} className="grid gap-3 text-left" aria-label="Contact form">
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="grid gap-1.5">
-          <span className="text-xs font-mono uppercase tracking-[0.14em] text-faint">Name</span>
+          <span className="text-sm font-medium text-graphite">Name</span>
           <input name="name" required autoComplete="name" className={field} placeholder="Your name" />
         </label>
         <label className="grid gap-1.5">
-          <span className="text-xs font-mono uppercase tracking-[0.14em] text-faint">Email</span>
+          <span className="text-sm font-medium text-graphite">Email</span>
           <input name="email" type="email" required autoComplete="email" className={field} placeholder="you@company.com" />
         </label>
       </div>
       <label className="grid gap-1.5">
-        <span className="text-xs font-mono uppercase tracking-[0.14em] text-faint">Message</span>
+        <span className="text-sm font-medium text-graphite">Message</span>
         <textarea name="message" required rows={4} maxLength={4000} className={field} placeholder="What are you hiring for, or what would you like to talk about?" />
       </label>
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={status === 'sending'} className="press inline-flex items-center gap-2 rounded-full bg-accent text-base px-6 py-3 text-sm font-semibold hover:bg-accent2 disabled:opacity-60">
+        <button type="submit" disabled={status === 'sending'} className="btn-primary disabled:opacity-60">
           {status === 'sending' ? 'Sending…' : 'Send message'}
         </button>
-        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+        {error && <p role="alert" className="text-sm text-[#9B2C1F]">{error}</p>}
       </div>
     </form>
   )
