@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import Project3D from './Project3D'
 import twtCover from '../assets/twt-1.jpg'
 import twtEvidence from '../assets/twt-5.jpg'
 import twtDiagnosis from '../assets/twt-7.jpg'
@@ -167,7 +166,7 @@ export default function CaseStudy({ id }) {
     return (
       <section className="mx-auto max-w-3xl px-6 py-28 text-center">
         <h1 className="font-display text-5xl">Case study not found</h1>
-        <a href="#work" className="mt-8 inline-flex text-accent">Back to all work</a>
+        <a href="#work" className="mt-8 inline-flex text-teal">Back to all work</a>
       </section>
     )
   }
@@ -175,41 +174,38 @@ export default function CaseStudy({ id }) {
   const others = Object.entries(CASE_STUDIES).filter(([k]) => k !== id)
 
   return (
-    <article className="mx-auto max-w-3xl px-6 pt-10 pb-24 md:pt-16" style={{ '--h': cs.icon.hue }}>
-      <a href={`#${cs.back || 'work'}`} className="inline-flex items-center gap-2 text-sm text-dim hover:text-accent transition-colors duration-300">
+    <article className="mx-auto max-w-3xl px-6 pt-10 pb-24 md:pt-16" >
+      <a href={`#${cs.back || 'work'}`} className="inline-flex items-center gap-2 text-sm text-graphite hover:text-teal transition-colors duration-300">
         <span aria-hidden="true">←</span> {cs.back === 'research' ? 'Research & case studies' : 'All work'}
       </a>
 
-      <header className="mt-8 grid md:grid-cols-[1fr_220px] gap-8 items-center">
+      <header className="mt-8">
         <div>
-          <div className="font-mono text-xs uppercase tracking-[0.18em] proj-hue">{cs.kicker}</div>
-          <h1 className={`mt-3 font-display leading-[0.95] ${cs.title.length > 24 ? 'text-4xl md:text-6xl' : 'text-5xl md:text-7xl'}`}>{cs.title}</h1>
-          <p className="mt-5 text-lg text-dim leading-relaxed">{cs.lede}</p>
+          <div className="text-sm font-medium text-teal">{cs.kicker}</div>
+          <h1 className={`mt-3 font-display font-medium tracking-tight leading-[0.95] ${cs.title.length > 24 ? 'text-4xl md:text-6xl' : 'text-5xl md:text-7xl'}`}>{cs.title}</h1>
+          <p className="mt-5 text-lg text-graphite leading-relaxed">{cs.lede}</p>
           {cs.links.length > 0 && (
             <div className="mt-7 flex flex-wrap gap-2">
               {cs.links.map(([label, href], i) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" {...(href.endsWith('.pdf') ? { download: '' } : {})}
-                  className={`press inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold ${i === 0 ? 'bg-accent text-base hover:bg-accent2' : 'border border-line2 text-dim hover:text-fg hover:bg-surface'}`}>
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-medium ${i === 0 ? 'bg-marigold text-ink hover:bg-marigold2' : 'border border-rule2 text-ink hover:bg-card'}`}>
                   {label} <Arrow />
                 </a>
               ))}
             </div>
           )}
         </div>
-        <div className="proj-stage relative h-56 rounded-2xl border border-line">
-          <Project3D {...cs.icon} />
-        </div>
       </header>
 
       {cs.cover && (
-        <img src={cs.cover.src} alt={cs.cover.alt} width="1200" height="675" className="mt-12 w-full rounded-2xl border border-line" />
+        <img src={cs.cover.src} alt={cs.cover.alt} width="1200" height="675" className="mt-12 w-full rounded-2xl border border-rule" />
       )}
 
-      <dl className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+      <dl className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-rule bg-rule">
         {cs.facts.map(([k, v]) => (
-          <div key={k} className="bg-base p-4">
-            <dt className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-faint">{k}</dt>
-            <dd className="mt-1.5 text-fg">{v}</dd>
+          <div key={k} className="bg-card p-4">
+            <dt className="text-sm text-faint">{k}</dt>
+            <dd className="mt-1.5 text-ink">{v}</dd>
           </div>
         ))}
       </dl>
@@ -217,44 +213,44 @@ export default function CaseStudy({ id }) {
       <div className="mt-14 space-y-12">
         {cs.sections.map((s) => (
           <section key={s.h}>
-            <h2 className="font-display text-3xl md:text-4xl leading-tight">{s.h}</h2>
+            <h2 className="font-display text-3xl md:text-4xl font-medium tracking-tight leading-tight">{s.h}</h2>
             {s.table && (
-              <div className="mt-5 overflow-x-auto rounded-xl border border-line">
+              <div className="mt-5 overflow-x-auto rounded-xl border border-rule">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface text-faint font-mono text-[0.7rem] uppercase tracking-[0.12em]">
+                  <thead className="bg-sunk text-graphite text-sm">
                     <tr>{s.table.head.map((h) => <th key={h} className="px-4 py-3 font-normal">{h}</th>)}</tr>
                   </thead>
-                  <tbody className="divide-y divide-line">
+                  <tbody className="divide-y divide-rule">
                     {s.table.rows.map((r) => (
-                      <tr key={r[0]}>{r.map((c, j) => <td key={j} className={`px-4 py-3 ${j ? 'font-mono proj-hue' : 'text-fg'}`}>{c}</td>)}</tr>
+                      <tr key={r[0]}>{r.map((c, j) => <td key={j} className={`px-4 py-3 ${j ? 'num text-teal font-medium' : 'text-ink'}`}>{c}</td>)}</tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
             {s.list && (
-              <ol className="mt-5 space-y-3 text-dim leading-relaxed">
+              <ol className="mt-5 space-y-3 text-graphite leading-relaxed">
                 {s.list.map((li, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="font-mono text-xs proj-hue pt-1 w-5 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="num text-sm font-medium text-amber pt-0.5 w-6 shrink-0">{String(i + 1).padStart(2, '0')}</span>
                     <span>{li}</span>
                   </li>
                 ))}
               </ol>
             )}
-            {s.p && s.p.map((t) => <p key={t} className="mt-4 text-dim leading-relaxed">{t}</p>)}
-            {s.fig && <img src={s.fig.src} alt={s.fig.alt} width="1200" height="675" loading="lazy" className="mt-6 w-full rounded-xl border border-line" />}
+            {s.p && s.p.map((t) => <p key={t} className="mt-4 text-graphite leading-relaxed">{t}</p>)}
+            {s.fig && <img src={s.fig.src} alt={s.fig.alt} width="1200" height="675" loading="lazy" className="mt-6 w-full rounded-xl border border-rule" />}
           </section>
         ))}
       </div>
 
-      <nav className="mt-20 border-t border-line pt-8" aria-label="More case studies">
-        <div className="font-mono text-xs uppercase tracking-[0.16em] text-faint">More case studies</div>
+      <nav className="mt-20 border-t border-rule pt-8" aria-label="More case studies">
+        <div className="font-display text-xl font-medium">More case studies</div>
         <div className="mt-4 grid sm:grid-cols-2 gap-3">
           {others.map(([k, o]) => (
-            <a key={k} href={`#/work/${k}`} className="spot tile rounded-xl border border-line p-5 hover:border-line2">
-              <div className="text-fg font-medium">{o.short || o.title}</div>
-              <div className="mt-1 text-sm text-dim">{o.kicker.replace('Case study · ', '')}</div>
+            <a key={k} href={`#/work/${k}`} className="rounded-2xl border border-rule bg-card p-5 hover:border-rule2">
+              <div className="text-ink font-medium">{o.short || o.title}</div>
+              <div className="mt-1 text-sm text-graphite">{o.kicker.replace('Case study · ', '')}</div>
             </a>
           ))}
         </div>
