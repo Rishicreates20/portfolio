@@ -19,7 +19,7 @@
 @layer components {
   .num { font-variant-numeric: tabular-nums; }
   .wrap { @apply mx-auto w-full max-w-6xl px-5 sm:px-8; }
-  .btn { @apply inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors duration-200; }
+  .btn { @apply inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-colors duration-200; }
   .btn-primary { @apply btn bg-marigold text-ink hover:bg-marigold2; }
   .btn-quiet { @apply btn border border-rule2 text-ink hover:bg-card; }
   .link { @apply text-teal underline decoration-teal/30 underline-offset-4 hover:decoration-teal; }
@@ -36,6 +36,57 @@
 }
 .hood-layer.is-on::before { transform: scaleY(1); }
 @media (max-width: 899px), (max-height: 779px) { .hood-layer::before { display: none; } }
+
+/* Cursor: the shaded marigold ball, and a glass lens that trails it. */
+html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role='button'], html.has-cursor label { cursor: none; }
+.cursor-dot, .cursor-lens {
+  position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0;
+  transition: opacity .2s ease, width .25s ease, height .25s ease, margin .25s ease;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FCE2B3 0 12%, #E9A23B 45%, #8A5A0B 100%);
+  box-shadow: 0 2px 4px rgba(26, 25, 23, .25);
+}
+.cursor-lens {
+  width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  border: 1px solid rgba(26, 25, 23, .28);
+  background: rgba(251, 248, 242, .08);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.4) contrast(1.05);
+  backdrop-filter: blur(1.5px) saturate(1.4) contrast(1.05);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7), inset 0 -1px 2px rgba(26, 25, 23, .12);
+}
+
+/* Liquid glass, used in one place: the header once you scroll. */
+.glass {
+  background: rgba(245, 241, 232, .62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(26, 25, 23, .06), 0 10px 30px -18px rgba(26, 25, 23, .35);
+}
+@supports (backdrop-filter: url(#liquid)) {
+  .glass.is-liquid { backdrop-filter: url(#liquid) blur(10px) saturate(1.6); }
+}
+
+/* 3D: tilt surfaces settle back smoothly; tiles and app icons have depth. */
+[data-tilt] { transition: transform .35s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; will-change: transform; }
+.tile { box-shadow: 0 1px 0 #E2DACB, 0 2px 0 #E2DACB, 0 3px 0 #CFC5B3; }
+.tile:hover { box-shadow: 0 1px 0 #E2DACB, 0 2px 0 #E2DACB, 0 3px 0 #CFC5B3, 0 16px 26px -18px rgba(26, 25, 23, .45); }
+.tile .tile-logo { transform: translateZ(18px); transition: transform .35s cubic-bezier(.2, .7, .2, 1); }
+.tile:hover .tile-logo { transform: translateZ(28px) scale(1.06); }
+.app-icon {
+  display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 13px;
+  background: linear-gradient(160deg, #2A2825, #1A1917); color: #E9A23B;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 1px 0 #0d0c0b, 0 2px 0 #0d0c0b, 0 3px 0 #0d0c0b, 0 4px 0 #0d0c0b, 0 12px 18px -10px rgba(26, 25, 23, .6);
+}
+.app-icon svg { width: 24px; height: 24px; transform: translateZ(14px); }
+
+/* Nooki's pet bobs, and shakes while an alarm rings. */
+.nooki-pet { animation: pet-bob 2.4s ease-in-out infinite; }
+.nooki-pet.is-shaking svg { animation: pet-shake .5s ease-in-out infinite; }
+@keyframes pet-bob { 50% { transform: translateY(-5px); } }
+@keyframes pet-shake { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

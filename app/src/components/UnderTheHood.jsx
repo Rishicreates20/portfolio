@@ -189,7 +189,7 @@ export default function UnderTheHood() {
       <div className="wrap grid min-h-[100svh] items-center gap-8 py-20 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pb-8 md:pt-20">
         <div className="md:order-2">
           <p className="label">Under the hood</p>
-          <h2 id="systems-h" className="mt-3 font-display text-[2.6rem] leading-[0.98] font-semibold tracking-tight sm:text-[3.4rem]">
+          <h2 id="systems-h" className="mt-3 font-display text-[2.6rem] leading-[0.98] font-medium tracking-tight sm:text-[3.4rem]">
             One server, taken apart.
           </h2>
           <p className="mt-4 max-w-md text-graphite leading-relaxed">
@@ -198,10 +198,10 @@ export default function UnderTheHood() {
           <ol className="mt-6 divide-y divide-rule border-y border-rule">
             {LAYERS.map((l, i) => (
               <li key={l.name} className={`hood-layer grid grid-cols-[2rem_1fr] gap-x-3 py-3.5 md:py-2.5 ${active === i ? 'is-on' : ''}`}>
-                <span className={`num pt-0.5 text-sm font-semibold ${active === i ? 'text-amber' : 'text-faint'}`}>{String(i + 1).padStart(2, '0')}</span>
+                <span className={`num pt-0.5 text-sm font-medium ${active === i ? 'text-amber' : 'text-faint'}`}>{String(i + 1).padStart(2, '0')}</span>
                 <div>
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                    <h3 className="font-display text-lg font-semibold">{l.name}</h3>
+                    <h3 className="font-display text-lg font-medium">{l.name}</h3>
                     <span className="text-[0.8rem] font-medium text-teal">{l.where}</span>
                   </div>
                   <p className="mt-0.5 text-sm text-graphite leading-relaxed">{l.what}</p>
