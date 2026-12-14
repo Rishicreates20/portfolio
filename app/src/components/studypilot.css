@@ -137,3 +137,6 @@
 .sp-slide-tall { width: min(48vw, 252px); }
 .sp-shot { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--sp-border); user-select: none; -webkit-user-drag: none; }
 @media (min-width: 640px) { .sp-strip { scroll-padding-inline: max(32px, calc((100vw - 72rem) / 2 + 32px)); } }
+
+/* StudyPilot's own page bar: solid canvas and a hairline, no portfolio glass. */
+.sp-bar { background: var(--sp-canvas); border-bottom: 1px solid var(--sp-border); }

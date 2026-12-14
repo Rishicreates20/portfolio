@@ -23,7 +23,9 @@
   .btn-primary { @apply btn bg-marigold text-ink hover:bg-marigold2; }
   .btn-quiet { @apply btn border border-rule2 text-ink hover:bg-card; }
   .link { @apply text-teal underline decoration-teal/30 underline-offset-4 hover:decoration-teal; }
-  .label { @apply text-[0.8rem] font-medium text-faint; }
+  /* Small text links get a 44px tall hit area without moving anything around them. */
+  .link, .sp-link, .tap { padding-block: 12px; margin-block: -12px; }
+  .label { @apply text-[0.8125rem] font-medium text-faint; }
   .proof { @apply inline-flex items-baseline gap-1.5 text-teal; }
 }
 
