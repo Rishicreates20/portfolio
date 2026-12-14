@@ -29,7 +29,7 @@ import pList from '../assets/studypilot/post-list.webp'
 */
 
 const EARLY = 'https://studypilot-web-ten.vercel.app/early-access'
-const DEMO = 'https://studypilotpatch122.vercel.app'
+const DEMO = 'https://studypilot-site.vercel.app/'
 const SRC = 'https://github.com/Rishicreates20/StudyPilot'
 const BASE = import.meta.env.BASE_URL
 
@@ -261,8 +261,9 @@ export default function StudyPilot() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={EARLY} target="_blank" rel="noopener noreferrer" className="sp-btn">Join early access<span className="sr-only"> (opens in a new tab)</span></a>
-            <a href="#/work/studypilot" className="sp-btn-quiet">How I built it</a>
+            <a href={DEMO} target="_blank" rel="noopener noreferrer" className="sp-btn-quiet">Live demo<span className="sr-only"> (opens in a new tab)</span></a>
           </div>
+          <a href="#/work/studypilot" className="sp-link tap mt-5 inline-block text-sm font-medium">How I built it</a>
           <p className="mt-6 text-sm text-[color:var(--sp-muted)]">Free for students. Early access is rolling out to a first group of 100 learners.</p>
         </div>
 

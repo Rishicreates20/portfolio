@@ -48,7 +48,7 @@ const FEATURED = [
     ],
     figures: [],
     stack: 'Python · FastAPI · PostgreSQL · pgvector · GitHub Actions',
-    links: [['See the product page', '#/studypilot'], ['Live demo', 'https://studypilotpatch122.vercel.app'], ['Source', `${GH}/StudyPilot`]],
+    links: [['See the product page', '#/studypilot'], ['Live demo', 'https://studypilot-site.vercel.app/'], ['Source', `${GH}/StudyPilot`]],
   },
   {
     id: 'waves', title: 'Waves QA', kind: 'API test harness for a text-to-speech API',

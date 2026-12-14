@@ -59,7 +59,7 @@ export const CASE_STUDIES = {
     lede: 'A learning platform that turns a goal into a study plan: notes, quizzes, a roadmap and resource links for every topic, with progress tracked over time.',
     icon: { variant: 'stack', shape: 'square', glyph: 'book', hue: 36 },
     facts: [['Back end', 'Python · FastAPI'], ['Data', 'PostgreSQL · pgvector'], ['Tests', '1,700+ in CI'], ['Status', 'Live demo']],
-    links: [['Live demo', 'https://studypilotpatch122.vercel.app'], ['Source', 'https://github.com/Rishicreates20/StudyPilot']],
+    links: [['Live demo', 'https://studypilot-site.vercel.app/'], ['Source', 'https://github.com/Rishicreates20/StudyPilot']],
     sections: [
       { h: 'What it does', p: [
         'You create a learning goal with a level (Beginner or Intermediate), a category (Professional Skill, Career Pivot or Hobby), minutes per day and a target date. For each topic, StudyPilot generates notes, quizzes, a roadmap and resource links.',
